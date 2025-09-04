@@ -1,0 +1,187 @@
+A boolean expression is an expression that evaluates to either true or false. It can be in one of the following shapes:
+
+'t' that evaluates to true.
+'f' that evaluates to false.
+'!(subExpr)' that evaluates to the logical NOT of the inner expression subExpr.
+'&(subExpr1, subExpr2, ..., subExprn)' that evaluates to the logical AND of the inner expressions subExpr1, subExpr2, ..., subExprn where n >= 1.
+'|(subExpr1, subExpr2, ..., subExprn)' that evaluates to the logical OR of the inner expressions subExpr1, subExpr2, ..., subExprn where n >= 1.
+Given a string expression that represents a boolean expression, return the evaluation of that expression.
+
+It is guaranteed that the given expression is valid and follows the given rules.
+
+ 
+
+Example 1:
+
+Input: expression = "&(|(f))"
+Output: false
+Explanation: 
+First, evaluate |(f) --> f. The expression is now "&(f)".
+Then, evaluate &(f) --> f. The expression is now "f".
+Finally, return false.
+Example 2:
+
+Input: expression = "|(f,f,f,t)"
+Output: true
+Explanation: The evaluation of (false OR false OR false OR true) is true.
+Example 3:
+
+Input: expression = "!(&(f,t))"
+Output: true
+Explanation: 
+First, evaluate &(f,t) --> (false AND true) --> false --> f. The expression is now "!(f)".
+Then, evaluate !(f) --> NOT false --> true. We return true.
+
+
+Soln:
+
+class Solution {
+public:
+    bool parseBoolExpr(string expression) {
+        
+          //by using the stack we will append the 
+
+       //   "|(&(t,f,t),!(|(f,t,f)),&(t,t,f,t),!(f))"   n   O(N)
+
+     //  (|&(f t f t t f t f t f t t ))   O(2N) 
+
+           // need to push into the stack  until we see the ' ) ' 
+    // assume stack ->  | & t f t   ' ) ' encountered
+             //   ->  | f   ( as of now we have the stack as )  
+       // push  | f ! | f t f  encountered ' ) '
+       //  or so any one is true f t f
+       //stack  | f  !  t   
+
+    //stack | f  ! t  again we ecountered ) 
+    //   |  f  f   ( becoz of not true will be false )
+
+     //push stack ->   | f  f  &  t t f t  encountered ' ) ' 
+     // pop  | f f f ( becoz of one false everything will be false )
+     //push stack -> | f f f ! f    again we encountered ')'
+     // stack | f f f t   ( becoz of not it become true)
+     //push stack | f f f t  we encountered ')'
+     //ans 't' becoz of or operator
+
+     stack<char>st;
+
+     //we need to travel the whole string 
+    // int n=string.size();
+     for(char ch : expression)
+     {
+          //when will we push? 
+         // what we need to avoid push  ' , ' ' ( '
+        if(ch==',' || ch=='(')  continue;
+
+        if(ch=='t' || ch=='f' || ch=='!' || ch=='&' || ch=='|')
+        {
+              st.push(ch);
+        }
+        else
+        {
+            //as of now we added   and | & t f t   ' ) ' encountered
+
+            // we need to pop until the operator
+            vector<char>chs;
+            while(st.size()>0 && st.top()!='&' && st.top()!='|' && st.top()!='!')
+            {
+                chs.push_back(st.top());
+                st.pop();
+            }
+
+            //now we have stack of | &  and chs-> t f t
+            char c=st.top();
+             st.pop();  //now stack has | 
+              char result;
+             if(c=='&')
+             {
+                //everything we have to be true
+               result='t';
+               //loop through all the current list to check evrything is true
+               for(char r : chs)
+               {
+                if(r=='f'){
+                 result = 'f';
+                break;
+                }
+               }
+             }
+             else if(c=='|')
+             {
+                result='f';
+                for(char r : chs)
+               {
+                if(r=='t')
+                {
+                 result = 't';
+                break;
+                }
+             }
+             }
+             else if(c=='!')
+             {
+                result='t';
+                if(chs[0]=='t')
+                result='f';
+             }
+
+             st.push(result);
+        }
+
+
+     }
+
+    
+    return st.top()=='t';
+    }
+
+
+};
+
+
+// class Solution {
+// public:
+//     bool parseBoolExpr(string expression) {
+//         stack<char> st;
+
+//         for (char ch : expression) 
+//         {
+//             if (ch == ',' || ch == '(') continue;
+
+//             if (ch == 't' || ch == 'f' || ch == '!' || ch == '&' || ch == '|') {
+//                 st.push(ch);
+//             } 
+//             else if (ch == ')') 
+//             {
+//                 // Collect values until we hit an operator
+//                 vector<char> vals;
+//                 while (!st.empty() && st.top() != '!' && st.top() != '&' && st.top() != '|') {
+//                     vals.push_back(st.top());
+//                     st.pop();
+//                 }
+
+//                 char op = st.top(); st.pop();
+
+//                 // Compute result
+//                 char result;
+//                 if (op == '!') {
+//                     result = (vals[0] == 't' ? 'f' : 't');
+//                 } else if (op == '&') {
+//                     result = 't';
+//                     for (char v : vals) {
+//                         if (v == 'f') { result = 'f'; break; }
+//                     }
+//                 } else if (op == '|') {
+//                     result = 'f';
+//                     for (char v : vals) {
+//                         if (v == 't') { result = 't'; break; }
+//                     }
+//                 }
+
+//                 // Push the computed result
+//                 st.push(result);
+//             }
+//         }
+
+//         return st.top() == 't';
+//     }
+// };
